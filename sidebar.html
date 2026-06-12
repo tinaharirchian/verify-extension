@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:        oklch(14% 0.01 60);
+      --ink-2:      oklch(28% 0.01 60);
+      --ink-3:      oklch(42% 0.01 60);
+      --ink-4:      oklch(58% 0.01 60);
+      --paper:      oklch(97% 0.008 80);
+      --paper-2:    oklch(93% 0.010 80);
+      --paper-3:    oklch(88% 0.012 80);
+      --rule:       oklch(82% 0.012 80);
+      --red:        oklch(46% 0.18 25);
+      --red-bg:     oklch(95% 0.02 25);
+      --amber:      oklch(62% 0.14 60);
+      --amber-bg:   oklch(96% 0.02 80);
+      --green:      oklch(44% 0.13 155);
+      --green-bg:   oklch(95% 0.02 155);
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 16px 18px 13px;
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .logo-tag {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-4);
+    }
+
+    /* ── API key section ── */
+    #api-key-section {
+      padding: 18px 18px 16px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    #api-key-section label {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 7px;
+    }
+
+    #api-key-input {
+      width: 100%;
+      padding: 9px 11px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-bottom: 2px solid var(--ink-3);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+      border-radius: 0;
+    }
+
+    #api-key-input:focus {
+      border-bottom-color: var(--ink);
+    }
+
+    #api-key-input::placeholder { color: var(--ink-4); }
+
+    #save-key-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 9px;
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background 0.15s;
+    }
+
+    #save-key-btn:hover { background: var(--ink-2); }
+    #save-key-btn:active { background: var(--ink); }
+
+    #key-status {
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--green);
+      font-weight: 500;
+    }
+
+    /* ── Main result area ── */
+    #main {
+      padding: 18px 18px 16px;
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    /* Claim */
+    .claim-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-4);
+      margin-bottom: 6px;
+    }
+
+    .claim-box {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--ink-2);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Loading */
+    .loading {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink-4);
+      padding: 10px 0 24px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid var(--rule);
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Verdict */
+    .verdict-stamp {
+      display: inline-block;
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .verdict-True    { color: var(--green); }
+    .verdict-False   { color: var(--red); }
+    .verdict-Misleading { color: var(--amber); }
+
+    .verdict-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .confidence-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-4);
+      border: 1px solid var(--rule);
+      padding: 2px 7px;
+    }
+
+    .rule-line {
+      flex: 1;
+      height: 1px;
+      background: var(--rule);
+    }
+
+    /* Explanation */
+    .explanation {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ink-2);
+      line-height: 1.65;
+      margin-bottom: 18px;
+    }
+
+    /* Section headers */
+    .section-title {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-4);
+      margin-bottom: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* Sources */
+    .sources {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      margin-bottom: 20px;
+    }
+
+    .sources li { counter-increment: source-count; }
+
+    .sources a {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--paper-3);
+      transition: color 0.1s;
+      overflow: hidden;
+    }
+
+    .sources a::before {
+      content: counter(source-count);
+      font-family: 'Playfair Display', serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-4);
+      flex-shrink: 0;
+      min-width: 12px;
+    }
+
+    .sources a:hover { color: var(--red); }
+
+    .sources a span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* Bias tags */
+    .bias-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    .bias-tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border: 1px solid var(--ink-2);
+      color: var(--ink-2);
+      background: transparent;
+    }
+
+    /* Severity */
+    .severity-High   .verdict-stamp { color: var(--red); }
+    .severity-Medium .verdict-stamp { color: var(--amber); }
+    .severity-Low    .verdict-stamp { color: var(--green); }
+    .severity-None   .verdict-stamp { color: var(--green); }
+
+    /* Flagged phrases */
+    .examples {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-bottom: 18px;
+    }
+
+    .examples li {
+      font-family: 'Playfair Display', serif;
+      font-size: 12px;
+      font-style: italic;
+      color: var(--ink-2);
+      padding: 6px 0 6px 12px;
+      border-left: 2px solid var(--ink-2);
+      border-bottom: 1px solid var(--paper-3);
+    }
+
+    .examples li:last-child { border-bottom: none; }
+
+    /* Missing context */
+    .missing-context {
+      font-size: 12px;
+      color: var(--ink-3);
+      line-height: 1.6;
+      margin-bottom: 18px;
+      padding: 10px 12px;
+      background: var(--paper-2);
+      border-left: 3px solid var(--amber);
+    }
+
+    /* Alt coverage */
+    .alt-coverage {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-bottom: 20px;
+    }
+
+    .alt-coverage li {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--paper-3);
+    }
+
+    .alt-coverage li:last-child { border-bottom: none; }
+
+    .alt-coverage a {
+      display: block;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 12px;
+      text-decoration: none;
+      margin-bottom: 2px;
+      transition: color 0.1s;
+    }
+
+    .alt-coverage a:hover { color: var(--red); }
+
+    .alt-coverage .summary {
+      font-size: 12px;
+      color: var(--ink-3);
+      line-height: 1.5;
+    }
+
+    /* Error */
+    .error-box {
+      padding: 11px 13px;
+      background: var(--red-bg);
+      border-left: 3px solid var(--red);
+      color: var(--red);
+      font-size: 12px;
+      line-height: 1.55;
+      font-weight: 500;
+    }
+
+    /* Footer */
+    footer {
+      padding: 10px 18px;
+      border-top: 1px solid var(--rule);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    footer span { color: var(--ink-3); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spinner { animation: none; border-top-color: var(--ink-3); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="logo">Verify</span>
+    <span class="logo-tag">Editorial Fact-Check</span>
+  </header>
+
+  <div id="api-key-section">
+    <label for="api-key-input">Anthropic API Key</label>
+    <input type="password" id="api-key-input" placeholder="sk-ant-..." autocomplete="off" />
+    <button id="save-key-btn">Save Key</button>
+    <div id="key-status"></div>
+  </div>
+
+  <div id="main">
+    <p class="claim-label">Claim under review</p>
+    <div class="claim-box" id="claim-text"></div>
+    <div id="result"></div>
+  </div>
+
+  <footer>
+    <span>Powered by Claude</span>
+    <span>+ Web Search</span>
+  </footer>
+
+  <script src="sidebar.js"></script>
+</body>
+</html>
